@@ -104,6 +104,7 @@ export type Database = {
           meet: string;
           mood: string;
           song_track_id: string | null;
+          song_youtube_id: string | null;
           theme: NonNullable<Json>;
           username: string;
         };
@@ -122,6 +123,7 @@ export type Database = {
           meet?: string;
           mood?: string;
           song_track_id?: string | null;
+          song_youtube_id?: string | null;
           theme?: NonNullable<Json>;
           username: string;
         };
@@ -139,6 +141,7 @@ export type Database = {
           meet?: string;
           mood?: string;
           song_track_id?: string | null;
+          song_youtube_id?: string | null;
           theme?: NonNullable<Json>;
           username?: string;
         };
