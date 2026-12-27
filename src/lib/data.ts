@@ -8,15 +8,16 @@ import { mediaUrl } from "./env";
 
 export const PAGE_SIZE = 20;
 
-const PERSON = "id, username, display_name, avatar_path";
+export const PERSON = "id, username, display_name, avatar_path";
 const TRACK = `id, title, artist, audio_path, cover_path, owner_id,
   owner:profiles!tracks_owner_id_fkey(username, display_name)`;
-const POST = `*, author:profiles!posts_author_id_fkey(${PERSON}), track:tracks!posts_track_id_fkey(${TRACK})`;
+export const POST = `*, author:profiles!posts_author_id_fkey(${PERSON}), track:tracks!posts_track_id_fkey(${TRACK}),
+  clique:cliques!posts_clique_id_fkey(slug, name), block:blocks!posts_block_id_fkey(slug, name)`;
 
 export type Person = Pick<Tables<"profiles">, "id" | "username" | "display_name" | "avatar_path">;
 
 /** Throws on a query error, so a failed read never looks like an empty page. */
-function must<T>({ data, error }: { data: T; error: { message: string } | null }) {
+export function must<T>({ data, error }: { data: T; error: { message: string } | null }) {
   if (error) throw new Error(error.message);
   return data as NonNullable<T>;
 }
@@ -53,12 +54,12 @@ export const toAuxTrack = (track: TrackRow): AuxTrack => ({
   owner: { username: track.owner.username, name: track.owner.display_name },
 });
 
-export async function getFeed(scope: "friends" | "everybody", before?: string) {
+export async function getFeed(scope: "friends" | "places" | "everybody", before?: string) {
   const supabase = await createClient();
-  if (scope === "friends") {
+  if (scope !== "everybody") {
     return must(
       await supabase
-        .rpc("friends_feed", { before, max_rows: PAGE_SIZE })
+        .rpc(scope === "friends" ? "friends_feed" : "places_feed", { before, max_rows: PAGE_SIZE })
         .select(POST)
         .order("created_at", { ascending: false }),
     );

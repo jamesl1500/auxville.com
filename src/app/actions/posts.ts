@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { requireViewer } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import type { FormState } from "@/lib/types";
+import type { FormState, PostPlace } from "@/lib/types";
 
 export type NewPost =
   | { kind: "words"; body: string }
@@ -19,16 +19,21 @@ export type NewPost =
 
 const FAILED = { error: "Your post didn't go up. Try again." };
 
-export async function createPost(post: NewPost): Promise<FormState> {
+export async function createPost(post: NewPost, place?: PostPlace): Promise<FormState> {
   await requireViewer();
   const supabase = await createClient();
   const body = post.body.trim();
+  const where = {
+    clique_id: place && "clique_id" in place ? place.clique_id : null,
+    block_id: place && "block_id" in place ? place.block_id : null,
+  };
 
   if (post.kind === "words") {
-    const { error } = await supabase.from("posts").insert({ kind: "words", body });
+    const { error } = await supabase.from("posts").insert({ ...where, kind: "words", body });
     if (error) return FAILED;
   } else if (post.kind === "photo") {
     const { error } = await supabase.from("posts").insert({
+      ...where,
       kind: "photo",
       body,
       photo_path: post.photoPath,
@@ -49,7 +54,7 @@ export async function createPost(post: NewPost): Promise<FormState> {
     if (error) return FAILED;
     const { error: postError } = await supabase
       .from("posts")
-      .insert({ kind: "track", body, track_id: track.id });
+      .insert({ ...where, kind: "track", body, track_id: track.id });
     if (postError) {
       await supabase.from("tracks").delete().eq("id", track.id);
       return FAILED;

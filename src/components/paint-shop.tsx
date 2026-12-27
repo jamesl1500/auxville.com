@@ -19,7 +19,19 @@ import { Message } from "./form";
 import { MiniCrib, type MiniCribPerson } from "./mini-crib";
 import { PresetPicker } from "./preset-picker";
 
-export function PaintShop({ saved, person }: { saved: Theme; person: MiniCribPerson }) {
+export function PaintShop({
+  saved,
+  person,
+  action = saveTheme,
+  submit = "Paint my crib",
+  link = { href: `/crib/${person.username}`, label: "See my crib" },
+}: {
+  saved: Theme;
+  person: MiniCribPerson;
+  action?: (theme: Theme) => Promise<FormState>;
+  submit?: string;
+  link?: { href: string; label: string };
+}) {
   const [theme, setTheme] = useState(saved);
   const [state, setState] = useState<FormState>(null);
   const [pending, start] = useTransition();
@@ -137,12 +149,12 @@ export function PaintShop({ saved, person }: { saved: Theme; person: MiniCribPer
                 type="button"
                 className="btn"
                 disabled={pending || uploading}
-                onClick={() => start(async () => setState(await saveTheme(theme)))}
+                onClick={() => start(async () => setState(await action(theme)))}
               >
-                {pending ? "Saving…" : "Paint my crib"}
+                {pending ? "Saving…" : submit}
               </button>
-              <Link href={`/crib/${person.username}`} className="link">
-                See my crib
+              <Link href={link.href} className="link">
+                {link.label}
               </Link>
             </div>
           </div>
