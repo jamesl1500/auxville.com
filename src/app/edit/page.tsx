@@ -53,11 +53,11 @@ export default async function EditPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Mood" name="mood" maxLength={40} defaultValue={viewer.mood} />
               <Field
-                label="Block"
+                label="City"
                 name="city"
                 maxLength={60}
                 defaultValue={viewer.city}
-                hint="Your city or campus. Everyone can see it."
+                hint="Everyone can see it. To rep a city or campus, visit its block."
               />
             </div>
             <div>

@@ -12,8 +12,8 @@ photos and words. Built with Next.js and Supabase.
 | Neighbor | Member |
 | Crib | Profile, at `/crib/<username>` |
 | Paint Shop | Theme editor |
-| Clique | Group (not built yet) |
-| Block | City or HBCU page (not built yet; for now, a text field on a crib) |
+| Clique | Group, at `/clique/<slug>` |
+| Block | City or HBCU page, at `/block/<slug>`. Neighbors who add it "rep" it, up to three |
 
 ## Run it
 
@@ -38,6 +38,8 @@ npm run test:db               # row level security, against the local stack
 
 - `supabase/migrations`: tables, security rules and storage buckets. The database enforces who can
   do what. The app's own checks are only there for friendlier messages.
+- `src/lib/places.ts`: reads for Cliques and blocks. The list of blocks is seeded by a migration, so
+  adding one means adding a migration.
 - `src/lib/theme.ts`: Paint Shop presets, and `parseTheme`, which every saved theme passes through
   before it reaches CSS.
 - `src/lib/upload.ts`: browser uploads. Photos are redrawn first, which removes GPS metadata.

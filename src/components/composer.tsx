@@ -2,14 +2,14 @@
 
 import { useRef, useState, useTransition } from "react";
 import { createPost } from "@/app/actions/posts";
-import type { FormState } from "@/lib/types";
+import type { FormState, PostPlace } from "@/lib/types";
 import { AUDIO_ACCEPT, IMAGE_ACCEPT, removeUploads, uploadAudio, uploadImage } from "@/lib/upload";
 import { Field, Message } from "./form";
 
 const KINDS = { words: "Words", photo: "Photo", track: "Music" } as const;
 type Kind = keyof typeof KINDS;
 
-async function submit(kind: Kind, form: FormData): Promise<FormState> {
+async function submit(kind: Kind, form: FormData, place?: PostPlace): Promise<FormState> {
   const text = (key: string) => String(form.get(key) ?? "");
   const file = (key: string) => {
     const value = form.get(key);
@@ -18,13 +18,13 @@ async function submit(kind: Kind, form: FormData): Promise<FormState> {
   const body = text("body");
 
   if (kind === "words") {
-    return body.trim() ? createPost({ kind, body }) : { error: "Write something first." };
+    return body.trim() ? createPost({ kind, body }, place) : { error: "Write something first." };
   }
   if (kind === "photo") {
     const photo = file("photo");
     if (!photo) return { error: "Pick a photo first." };
     const photoPath = await uploadImage(photo, 2048);
-    const result = await createPost({ kind, body, photoPath, photoAlt: text("photo_alt") });
+    const result = await createPost({ kind, body, photoPath, photoAlt: text("photo_alt") }, place);
     if (result?.error) await removeUploads("images", [photoPath]);
     return result;
   }
@@ -36,14 +36,17 @@ async function submit(kind: Kind, form: FormData): Promise<FormState> {
   let result: FormState = null;
   try {
     audioPath = await uploadAudio(audio);
-    result = await createPost({
-      kind,
-      body,
-      title: text("title"),
-      artist: text("artist"),
-      audioPath,
-      coverPath,
-    });
+    result = await createPost(
+      {
+        kind,
+        body,
+        title: text("title"),
+        artist: text("artist"),
+        audioPath,
+        coverPath,
+      },
+      place,
+    );
     return result;
   } finally {
     if (!result?.notice) {
@@ -53,7 +56,15 @@ async function submit(kind: Kind, form: FormData): Promise<FormState> {
   }
 }
 
-export function Composer({ artist }: { artist: string }) {
+export function Composer({
+  artist,
+  place,
+  title = "Share something",
+}: {
+  artist: string;
+  place?: PostPlace;
+  title?: string;
+}) {
   const [kind, setKind] = useState<Kind>("words");
   const [state, setState] = useState<FormState>(null);
   const [pending, start] = useTransition();
@@ -62,7 +73,7 @@ export function Composer({ artist }: { artist: string }) {
   return (
     <section className="box" aria-labelledby="composer-title">
       <h2 id="composer-title" className="box-title">
-        Share something
+        {title}
       </h2>
       <form
         ref={form}
@@ -74,7 +85,7 @@ export function Composer({ artist }: { artist: string }) {
           start(async () => {
             let result: FormState;
             try {
-              result = await submit(kind, data);
+              result = await submit(kind, data, place);
             } catch (error) {
               result = {
                 error: error instanceof Error ? error.message : "Your post didn't go up.",

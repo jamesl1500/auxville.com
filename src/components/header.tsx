@@ -17,7 +17,7 @@ export async function Header() {
           <>
             <nav
               aria-label="Main"
-              className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto"
+              className="order-last flex w-full gap-1 overflow-x-auto lg:order-none lg:w-auto"
             >
               <NavLink href="/home">Home</NavLink>
               <NavLink href={`/crib/${viewer.username}`}>My crib</NavLink>
@@ -30,6 +30,8 @@ export async function Header() {
                   </span>
                 )}
               </NavLink>
+              <NavLink href="/cliques">Cliques</NavLink>
+              <NavLink href="/blocks">Blocks</NavLink>
               <NavLink href="/paint-shop">Paint Shop</NavLink>
             </nav>
             <form action={logOut}>
@@ -39,13 +41,22 @@ export async function Header() {
             </form>
           </>
         ) : (
-          <nav aria-label="Main" className="flex items-center gap-2">
-            <NavLink href="/neighbors">Neighbors</NavLink>
-            <NavLink href="/login">Log in</NavLink>
-            <Link href="/signup" className="btn">
-              Sign up
-            </Link>
-          </nav>
+          <>
+            <nav
+              aria-label="Main"
+              className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto"
+            >
+              <NavLink href="/neighbors">Neighbors</NavLink>
+              <NavLink href="/cliques">Cliques</NavLink>
+              <NavLink href="/blocks">Blocks</NavLink>
+            </nav>
+            <div className="flex items-center gap-2">
+              <NavLink href="/login">Log in</NavLink>
+              <Link href="/signup" className="btn">
+                Sign up
+              </Link>
+            </div>
+          </>
         )}
       </div>
     </header>

@@ -8,7 +8,13 @@ import { IMAGE_ACCEPT, removeUploads, uploadImage } from "@/lib/upload";
 import { Avatar } from "./avatar";
 import { Message } from "./form";
 
-export function AvatarUpload({ person }: { person: Person }) {
+export function AvatarUpload({
+  person,
+  action = saveAvatar,
+}: {
+  person: Omit<Person, "id">;
+  action?: (path: string) => Promise<FormState>;
+}) {
   const [state, setState] = useState<FormState>(null);
   const [pending, start] = useTransition();
   return (
@@ -31,7 +37,7 @@ export function AvatarUpload({ person }: { person: Person }) {
             start(async () => {
               try {
                 const path = await uploadImage(file, 800);
-                const result = await saveAvatar(path);
+                const result = await action(path);
                 if (result?.error) await removeUploads("images", [path]);
                 setState(result);
               } catch (error) {
