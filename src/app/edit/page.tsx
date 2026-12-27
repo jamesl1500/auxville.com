@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { saveCrib } from "@/app/actions/crib";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { CribVideo } from "@/components/crib-video";
 import { ActionForm, Field } from "@/components/form";
+import { Loading } from "@/components/loading";
 import { AutoplaySetting } from "@/components/player";
 import { SongPicker } from "@/components/song-picker";
 import { getCrib, getOwnTracks, requireViewer } from "@/lib/data";
@@ -11,7 +13,15 @@ import { canSearch } from "@/lib/youtube-api";
 
 export const metadata: Metadata = { title: "Edit my crib" };
 
-export default async function EditPage() {
+export default function EditPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <EditContent />
+    </Suspense>
+  );
+}
+
+async function EditContent() {
   const viewer = await requireViewer();
   const [tracks, crib] = await Promise.all([getOwnTracks(viewer.id), getCrib(viewer.username)]);
   // The crib song can be a neighbor's track, so keep it in the list of choices.

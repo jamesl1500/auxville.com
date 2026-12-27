@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Avatar } from "@/components/avatar";
 import { Composer } from "@/components/composer";
+import { Loading } from "@/components/loading";
 import { BlockLinks, CliqueLinks } from "@/components/places";
 import { PostList } from "@/components/post";
 import { getFeed, PAGE_SIZE, requireViewer } from "@/lib/data";
@@ -10,7 +12,15 @@ import { countWaiting, getCliquesOf, getRepped } from "@/lib/places";
 
 export const metadata: Metadata = { title: "Home" };
 
-export default async function HomePage({ searchParams }: PageProps<"/home">) {
+export default function HomePage(props: PageProps<"/home">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <HomeContent {...props} />
+    </Suspense>
+  );
+}
+
+async function HomeContent({ searchParams }: PageProps<"/home">) {
   const viewer = await requireViewer();
   const params = await searchParams;
   const scope = params.feed === "friends" || params.feed === "places" ? params.feed : "everybody";

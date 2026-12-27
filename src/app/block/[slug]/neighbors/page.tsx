@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Loading } from "@/components/loading";
 import { PersonGrid } from "@/components/person-grid";
 import { getBlock, getReps } from "@/lib/places";
 
 export const metadata: Metadata = { title: "Neighbors on the block" };
 
-export default async function BlockNeighborsPage({ params }: PageProps<"/block/[slug]/neighbors">) {
+export default function BlockNeighborsPage(props: PageProps<"/block/[slug]/neighbors">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <BlockNeighborsContent {...props} />
+    </Suspense>
+  );
+}
+
+async function BlockNeighborsContent({ params }: PageProps<"/block/[slug]/neighbors">) {
   const block = await getBlock((await params).slug);
   if (!block) notFound();
   const reps = await getReps(block.id, 500);

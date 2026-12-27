@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Loading } from "@/components/loading";
 import { CliqueCard, SearchForm } from "@/components/places";
 import { getViewer } from "@/lib/data";
 import { countWaiting, findCliques, getCliquesOf } from "@/lib/places";
 
 export const metadata: Metadata = { title: "Cliques" };
 
-export default async function CliquesPage({ searchParams }: PageProps<"/cliques">) {
+export default function CliquesPage(props: PageProps<"/cliques">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <CliquesContent {...props} />
+    </Suspense>
+  );
+}
+
+async function CliquesContent({ searchParams }: PageProps<"/cliques">) {
   const { q } = await searchParams;
   const search = typeof q === "string" ? q.slice(0, 60) : "";
   const [viewer, found] = await Promise.all([getViewer(), findCliques(search)]);

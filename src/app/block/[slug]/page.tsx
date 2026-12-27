@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { leaveBlock, repBlock } from "@/app/actions/blocks";
 import { ActionButton } from "@/components/action-button";
 import { Composer } from "@/components/composer";
+import { Loading } from "@/components/loading";
 import { PersonGrid } from "@/components/person-grid";
 import { count } from "@/components/places";
 import { PostList } from "@/components/post";
@@ -18,7 +20,15 @@ export async function generateMetadata({ params }: PageProps<"/block/[slug]">): 
   return { title: block.name, description: `Neighbors, Cliques and posts from ${block.name}.` };
 }
 
-export default async function BlockPage({ params, searchParams }: PageProps<"/block/[slug]">) {
+export default function BlockPage(props: PageProps<"/block/[slug]">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <BlockContent {...props} />
+    </Suspense>
+  );
+}
+
+async function BlockContent({ params, searchParams }: PageProps<"/block/[slug]">) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const block = await getBlock(slug);
   if (!block) notFound();

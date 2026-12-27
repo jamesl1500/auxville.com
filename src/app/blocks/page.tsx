@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Loading } from "@/components/loading";
 import { BlockLinks, SearchForm } from "@/components/places";
 import { getViewer } from "@/lib/data";
 import { getBlocks, getRepped, type BlockRow } from "@/lib/places";
@@ -30,7 +32,15 @@ const STATES: Record<string, string> = {
 };
 const stateOf = (place: string) => place.match(/, ([A-Z]{2})$/)?.[1] ?? place;
 
-export default async function BlocksPage({ searchParams }: PageProps<"/blocks">) {
+export default function BlocksPage(props: PageProps<"/blocks">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <BlocksContent {...props} />
+    </Suspense>
+  );
+}
+
+async function BlocksContent({ searchParams }: PageProps<"/blocks">) {
   const { q } = await searchParams;
   const search = typeof q === "string" ? q.slice(0, 60) : "";
   const [viewer, blocks] = await Promise.all([getViewer(), getBlocks(search)]);

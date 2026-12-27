@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Avatar } from "@/components/avatar";
 import { FriendButton } from "@/components/friend-button";
+import { Loading } from "@/components/loading";
 import { findNeighbors, getFriendStates, getRequests, getViewer } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Neighbors" };
 
-export default async function NeighborsPage({ searchParams }: PageProps<"/neighbors">) {
+export default function NeighborsPage(props: PageProps<"/neighbors">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <NeighborsContent {...props} />
+    </Suspense>
+  );
+}
+
+async function NeighborsContent({ searchParams }: PageProps<"/neighbors">) {
   const { q } = await searchParams;
   const search = typeof q === "string" ? q.slice(0, 60) : "";
   const [viewer, neighbors] = await Promise.all([getViewer(), findNeighbors(search)]);

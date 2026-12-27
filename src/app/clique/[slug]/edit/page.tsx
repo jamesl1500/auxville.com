@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import {
   deleteClique,
   dropMember,
@@ -13,13 +14,22 @@ import { Avatar } from "@/components/avatar";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { CliqueFields } from "@/components/clique-fields";
 import { ActionForm } from "@/components/form";
+import { Loading } from "@/components/loading";
 import { asPerson } from "@/components/places";
 import { requireViewer, type Person } from "@/lib/data";
 import { getBlocks, getClique, getMembers } from "@/lib/places";
 
 export const metadata: Metadata = { title: "Run my Clique" };
 
-export default async function EditCliquePage({ params }: PageProps<"/clique/[slug]/edit">) {
+export default function EditCliquePage(props: PageProps<"/clique/[slug]/edit">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <EditCliqueContent {...props} />
+    </Suspense>
+  );
+}
+
+async function EditCliqueContent({ params }: PageProps<"/clique/[slug]/edit">) {
   const [viewer, clique] = await Promise.all([
     requireViewer(),
     params.then(({ slug }) => getClique(slug)),

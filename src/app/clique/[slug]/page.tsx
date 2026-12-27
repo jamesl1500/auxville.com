@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { joinClique, leaveClique } from "@/app/actions/cliques";
 import { ActionButton } from "@/components/action-button";
 import { Avatar } from "@/components/avatar";
 import { Composer } from "@/components/composer";
+import { Loading } from "@/components/loading";
 import { PersonGrid } from "@/components/person-grid";
 import { asPerson, count } from "@/components/places";
 import { PostList } from "@/components/post";
@@ -23,7 +25,15 @@ export async function generateMetadata({ params }: PageProps<"/clique/[slug]">):
   };
 }
 
-export default async function CliquePage({ params, searchParams }: PageProps<"/clique/[slug]">) {
+export default function CliquePage(props: PageProps<"/clique/[slug]">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <CliqueContent {...props} />
+    </Suspense>
+  );
+}
+
+async function CliqueContent({ params, searchParams }: PageProps<"/clique/[slug]">) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const clique = await getClique(slug);
   if (!clique) notFound();
