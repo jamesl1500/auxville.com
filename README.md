@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Auxville
 
-## Getting Started
+*Everybody gets the aux.*
 
-First, run the development server:
+A social network with MySpace's spirit: neighbors build a crib, paint it their way, and share music,
+photos and words. Built with Next.js and Supabase.
+
+## Words we use
+
+| Auxville | Means |
+| --- | --- |
+| Neighbor | Member |
+| Crib | Profile, at `/crib/<username>` |
+| Paint Shop | Theme editor |
+| Clique | Group (not built yet) |
+| Block | City or HBCU page (not built yet; for now, a text field on a crib) |
+
+## Run it
+
+You need Node 22 and Docker.
 
 ```bash
+npm install
+npx supabase start            # local Supabase, with the migrations applied
+cp .env.example .env.local    # then paste in PUBLISHABLE_KEY from the output above
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Check it
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm test                      # themes and redirect safety
+npm run test:db               # row level security, against the local stack
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things live
 
-## Learn More
+- `supabase/migrations`: tables, security rules and storage buckets. The database enforces who can
+  do what. The app's own checks are only there for friendlier messages.
+- `src/lib/theme.ts`: Paint Shop presets, and `parseTheme`, which every saved theme passes through
+  before it reaches CSS.
+- `src/lib/upload.ts`: browser uploads. Photos are redrawn first, which removes GPS metadata.
+- `src/components/player.tsx`: the player that follows neighbors from page to page.
 
-To learn more about Next.js, take a look at the following resources:
+## Go live
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Apply the migrations to the hosted project: `npx supabase link`, then `npx supabase db push`.
+2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` on the host. Set
+   `NEXT_PUBLIC_SITE_URL` to the site's address, such as `https://auxville.com`.
+3. In Supabase under Authentication, set the same address as the Site URL and add
+   `https://auxville.com/**` to the redirect URLs.
+4. Connect an email provider (custom SMTP) in Supabase. Its built-in email is for testing only.
