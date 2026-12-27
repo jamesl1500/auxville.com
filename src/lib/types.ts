@@ -12,3 +12,13 @@ export type PostPlace = { clique_id: string } | { block_id: string };
 
 /** What a form action returns when it stays on the page. */
 export type FormState = { error?: string; notice?: string } | null;
+
+/** A song on a crib is either a neighbor's upload or a YouTube video. */
+export type SongChoice = { trackId: string } | { videoId: string };
+
+export type FoundSong = {
+  videoId: string;
+  title: string;
+  channel: string;
+  thumbnail: string | null;
+};

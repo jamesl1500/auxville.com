@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { setCribSong } from "@/app/actions/crib";
 import { deletePost } from "@/app/actions/posts";
-import type { FormState } from "@/lib/types";
+import type { FormState, SongChoice } from "@/lib/types";
 
 export function DeletePost({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
@@ -46,7 +46,7 @@ export function DeletePost({ id }: { id: string }) {
   );
 }
 
-export function CribSongButton({ trackId, current }: { trackId: string; current: boolean }) {
+export function CribSongButton({ song, current }: { song: SongChoice; current: boolean }) {
   const [state, setState] = useState<FormState>(null);
   const [pending, start] = useTransition();
   if (current) return <p className="text-sm font-semibold">Playing on your crib</p>;
@@ -56,7 +56,7 @@ export function CribSongButton({ trackId, current }: { trackId: string; current:
         type="button"
         className="btn btn-small btn-quiet"
         disabled={pending}
-        onClick={() => start(async () => setState(await setCribSong(trackId)))}
+        onClick={() => start(async () => setState(await setCribSong(song)))}
       >
         Put on my crib
       </button>

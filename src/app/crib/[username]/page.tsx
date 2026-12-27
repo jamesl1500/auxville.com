@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
+import { CribVideo } from "@/components/crib-video";
 import { FriendButton } from "@/components/friend-button";
 import { PersonGrid } from "@/components/person-grid";
 import { CribSong, PlayButton } from "@/components/player";
 import { BlockLinks, CliqueLinks } from "@/components/places";
 import { PostList } from "@/components/post";
+import { CribSongButton } from "@/components/post-buttons";
 import { cursor } from "@/lib/cursor";
 import {
   countFriends,
@@ -91,6 +93,17 @@ export default async function CribPage({ params, searchParams }: PageProps<"/cri
               </div>
             </section>
           )}
+          {mine && !song && !crib.song_youtube_id && (
+            <section className="box">
+              <h2 className="box-title">Crib song</h2>
+              <p className="box-body">
+                It’s quiet in here.{" "}
+                <Link href="/edit#song" className="link">
+                  Pick a song
+                </Link>
+              </p>
+            </section>
+          )}
 
           {likes.length > 0 && (
             <section className="box">
@@ -153,6 +166,29 @@ export default async function CribPage({ params, searchParams }: PageProps<"/cri
                   Sign up to add {name}
                 </Link>
               )}
+            </section>
+          )}
+
+          {/* Near the top, because YouTube lets it start by itself only while it is on screen. */}
+          {crib.song_youtube_id && (
+            <section className="box">
+              <h2 className="box-title">Crib song</h2>
+              <div className="box-body flex flex-wrap items-end gap-3">
+                <div className="w-full max-w-[480px]">
+                  <CribVideo
+                    key={crib.song_youtube_id}
+                    videoId={crib.song_youtube_id}
+                    title={`${name}’s crib song on YouTube`}
+                    autoplay={!mine}
+                  />
+                </div>
+                {viewer && !mine && (
+                  <CribSongButton
+                    song={{ videoId: crib.song_youtube_id }}
+                    current={viewer.song_youtube_id === crib.song_youtube_id}
+                  />
+                )}
+              </div>
             </section>
           )}
 

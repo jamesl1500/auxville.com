@@ -44,6 +44,8 @@ npm run test:db               # row level security, against the local stack
   before it reaches CSS.
 - `src/lib/upload.ts`: browser uploads. Photos are redrawn first, which removes GPS metadata.
 - `src/components/player.tsx`: the player that follows neighbors from page to page.
+- `src/components/crib-video.tsx`: crib songs that play from YouTube. YouTube's rules shape it: the
+  player stays visible, at least 200px each way, with nothing on top, and only the video's id is saved.
 
 ## Go live
 
@@ -52,4 +54,8 @@ npm run test:db               # row level security, against the local stack
    `NEXT_PUBLIC_SITE_URL` to the site's address, such as `https://auxville.com`.
 3. In Supabase under Authentication, set the same address as the Site URL and add
    `https://auxville.com/**` to the redirect URLs.
-4. Connect an email provider (custom SMTP) in Supabase. Its built-in email is for testing only.
+4. To let neighbors search for songs, create a Google Cloud API key with the YouTube Data API v3
+   turned on, and set it as `YOUTUBE_API_KEY`. It's free, with 100 searches a day for the whole site
+   until Google approves more. Without it, neighbors paste a YouTube link instead.
+5. Publish terms and a privacy policy that mention YouTube. YouTube requires both.
+6. Connect an email provider (custom SMTP) in Supabase. Its built-in email is for testing only.

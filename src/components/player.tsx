@@ -20,6 +20,9 @@ type Player = {
   toggle: (track: AuxTrack) => void;
   /** Hands the aux to a crib's song, unless the neighbor is playing something they picked. */
   offer: (track: AuxTrack) => void;
+  /** Whether a crib may start its song: not when crib songs are off or the neighbor's pick is on. */
+  canOffer: () => boolean;
+  pause: () => void;
 };
 
 const PlayerContext = createContext<Player | null>(null);
@@ -77,13 +80,19 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     [start],
   );
 
+  const canOffer = useCallback(
+    () => autoplayOn() && !(picked.current && !audio.current?.paused),
+    [],
+  );
+  const pause = useCallback(() => audio.current?.pause(), []);
+
   const offer = useCallback(
     (next: AuxTrack) => {
-      if (!autoplayOn() || (picked.current && !audio.current?.paused)) return;
+      if (!canOffer()) return;
       picked.current = false;
       start(next);
     },
-    [start],
+    [start, canOffer],
   );
 
   const eject = () => {
@@ -94,7 +103,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     setTrack(null);
   };
 
-  const value = useMemo(() => ({ track, playing, toggle, offer }), [track, playing, toggle, offer]);
+  const value = useMemo(
+    () => ({ track, playing, toggle, offer, canOffer, pause }),
+    [track, playing, toggle, offer, canOffer, pause],
+  );
 
   return (
     <PlayerContext value={value}>

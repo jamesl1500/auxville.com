@@ -84,7 +84,10 @@ export function Post({
             {track.artist}
           </p>
           {viewer && (
-            <CribSongButton trackId={track.id} current={viewer.song_track_id === track.id} />
+            <CribSongButton
+              song={{ trackId: track.id }}
+              current={viewer.song_track_id === track.id}
+            />
           )}
         </div>
       )}
