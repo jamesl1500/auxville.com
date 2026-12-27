@@ -5,6 +5,7 @@ import { Avatar } from "@/components/avatar";
 import { FriendButton } from "@/components/friend-button";
 import { PersonGrid } from "@/components/person-grid";
 import { CribSong, PlayButton } from "@/components/player";
+import { BlockLinks, CliqueLinks } from "@/components/places";
 import { PostList } from "@/components/post";
 import { cursor } from "@/lib/cursor";
 import {
@@ -18,6 +19,7 @@ import {
   toAuxTrack,
 } from "@/lib/data";
 import { mediaUrl } from "@/lib/env";
+import { getCliquesOf, getRepped } from "@/lib/places";
 import { parseTheme, themeStyle } from "@/lib/theme";
 
 export async function generateMetadata({
@@ -36,11 +38,13 @@ export default async function CribPage({ params, searchParams }: PageProps<"/cri
   const crib = await getCrib(username);
   if (!crib) notFound();
 
-  const [viewer, topFriends, friendCount, posts] = await Promise.all([
+  const [viewer, topFriends, friendCount, posts, blocks, cliques] = await Promise.all([
     getViewer(),
     getTopFriends(crib.id),
     countFriends(crib.id),
     getCribPosts(crib.id, cursor(query.before)),
+    getRepped(crib.id),
+    getCliquesOf(crib.id),
   ]);
   const mine = viewer?.id === crib.id;
   const friendState =
@@ -69,7 +73,7 @@ export default async function CribPage({ params, searchParams }: PageProps<"/cri
               {crib.headline && <p className="mt-3 text-lg font-semibold">“{crib.headline}”</p>}
               <dl className="mt-3 space-y-1">
                 <Detail label="Mood" value={crib.mood} />
-                <Detail label="Block" value={crib.city} />
+                <Detail label="City" value={crib.city} />
                 <Detail label="Username" value={`@${crib.username}`} />
               </dl>
             </div>
@@ -99,6 +103,20 @@ export default async function CribPage({ params, searchParams }: PageProps<"/cri
                   </div>
                 ))}
               </dl>
+            </section>
+          )}
+
+          {blocks.length > 0 && (
+            <section className="box">
+              <h2 className="box-title">{name} reps</h2>
+              <BlockLinks blocks={blocks} />
+            </section>
+          )}
+
+          {cliques.length > 0 && (
+            <section className="box">
+              <h2 className="box-title">{name}’s Cliques</h2>
+              <CliqueLinks cliques={cliques} />
             </section>
           )}
         </div>

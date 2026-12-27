@@ -1,8 +1,191 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
   public: {
     Tables: {
+      block_reps: {
+        Row: {
+          block_id: string;
+          created_at: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          block_id: string;
+          created_at?: string;
+          profile_id?: string;
+        };
+        Update: {
+          block_id?: string;
+          created_at?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "block_reps_block_id_fkey";
+            columns: ["block_id"];
+            isOneToOne: false;
+            referencedRelation: "blocks";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "block_reps_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      blocks: {
+        Row: {
+          aka: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          name: string;
+          place: string;
+          rep_count: number;
+          slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          aka?: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          name: string;
+          place: string;
+          rep_count?: number;
+          slug: string;
+        };
+        Update: {
+          aka?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          name?: string;
+          place?: string;
+          rep_count?: number;
+          slug?: string;
+        };
+        Relationships: [];
+      };
+      clique_members: {
+        Row: {
+          clique_id: string;
+          created_at: string;
+          profile_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          clique_id: string;
+          created_at?: string;
+          profile_id?: string;
+          status?: string;
+        };
+        Update: {
+          clique_id?: string;
+          created_at?: string;
+          profile_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "clique_members_clique_id_fkey";
+            columns: ["clique_id"];
+            isOneToOne: false;
+            referencedRelation: "cliques";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "clique_members_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      cliques: {
+        Row: {
+          about: string;
+          block_id: string | null;
+          created_at: string;
+          id: string;
+          join_mode: string;
+          member_count: number;
+          name: string;
+          owner_id: string;
+          photo_path: string | null;
+          slug: string;
+          theme: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          about?: string;
+          block_id?: string | null;
+          created_at?: string;
+          id?: string;
+          join_mode?: string;
+          member_count?: number;
+          name: string;
+          owner_id?: string;
+          photo_path?: string | null;
+          slug: string;
+          theme?: NonNullable<Json>;
+        };
+        Update: {
+          about?: string;
+          block_id?: string | null;
+          created_at?: string;
+          id?: string;
+          join_mode?: string;
+          member_count?: number;
+          name?: string;
+          owner_id?: string;
+          photo_path?: string | null;
+          slug?: string;
+          theme?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cliques_block_id_fkey";
+            columns: ["block_id"];
+            isOneToOne: false;
+            referencedRelation: "blocks";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cliques_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       friendships: {
         Row: {
           addressee_id: string;
@@ -43,7 +226,9 @@ export type Database = {
       posts: {
         Row: {
           author_id: string;
+          block_id: string | null;
           body: string;
+          clique_id: string | null;
           created_at: string;
           id: string;
           kind: string;
@@ -54,7 +239,9 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           author_id?: string;
+          block_id?: string | null;
           body?: string;
+          clique_id?: string | null;
           created_at?: string;
           id?: string;
           kind: string;
@@ -64,7 +251,9 @@ export type Database = {
         };
         Update: {
           author_id?: string;
+          block_id?: string | null;
           body?: string;
+          clique_id?: string | null;
           created_at?: string;
           id?: string;
           kind?: string;
@@ -78,6 +267,20 @@ export type Database = {
             columns: ["author_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "posts_block_id_fkey";
+            columns: ["block_id"];
+            isOneToOne: false;
+            referencedRelation: "blocks";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "posts_clique_id_fkey";
+            columns: ["clique_id"];
+            isOneToOne: false;
+            referencedRelation: "cliques";
             referencedColumns: ["id"];
           },
           {
@@ -234,7 +437,30 @@ export type Database = {
         Args: { before?: string; max_rows?: number };
         Returns: {
           author_id: string;
+          block_id: string | null;
           body: string;
+          clique_id: string | null;
+          created_at: string;
+          id: string;
+          kind: string;
+          photo_alt: string;
+          photo_path: string | null;
+          track_id: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "posts";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      places_feed: {
+        Args: { before?: string; max_rows?: number };
+        Returns: {
+          author_id: string;
+          block_id: string | null;
+          body: string;
+          clique_id: string | null;
           created_at: string;
           id: string;
           kind: string;
@@ -362,6 +588,9 @@ export type CompositeTypes<
     : never;
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {},
   },

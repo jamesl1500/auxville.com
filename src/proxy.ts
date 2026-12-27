@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "@/lib/env";
 
-const MEMBERS_ONLY = ["/home", "/edit", "/paint-shop", "/top-8", "/new-password"];
+const MEMBERS_ONLY = ["/home", "/edit", "/paint-shop", "/top-8", "/new-password", "/cliques/new"];
 const SIGNED_OUT_ONLY = ["/", "/login", "/signup"];
 
 // Refreshes the Supabase session cookie, then sends people to the right side of the door.
