@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { requireViewer } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { parseTheme } from "@/lib/theme";
-import type { FormState } from "@/lib/types";
+import type { FormState, FoundSong, SongChoice } from "@/lib/types";
+import { parseLink } from "@/lib/youtube";
+import { searchSongs, videoProblem } from "@/lib/youtube-api";
 
 const FIELDS = [
   "headline",
@@ -33,7 +35,6 @@ export async function saveCrib(_: FormState, form: FormData): Promise<FormState>
     .update({
       display_name: displayName,
       ...Object.fromEntries(FIELDS.map((key) => [key, value(key)])),
-      song_track_id: value("song_track_id") || null,
     })
     .eq("id", viewer.id);
   if (error) return { error: `Your changes didn't save: ${error.message}` };
@@ -70,16 +71,40 @@ export async function saveTheme(input: unknown): Promise<FormState> {
   return { notice: "Saved." };
 }
 
-export async function setCribSong(trackId: string): Promise<FormState> {
+/** Puts a song on the viewer's crib, or takes it off. A crib has one song at a time. */
+export async function setCribSong(choice: SongChoice | null): Promise<FormState> {
   const viewer = await requireViewer();
+  const trackId = choice && "trackId" in choice ? choice.trackId : null;
+  const videoId = choice && "videoId" in choice ? choice.videoId : null;
+  if (videoId) {
+    const problem = await videoProblem(videoId);
+    if (problem) return { error: problem };
+  }
   const supabase = await createClient();
   const { error } = await supabase
     .from("profiles")
-    .update({ song_track_id: trackId })
+    .update({ song_track_id: trackId, song_youtube_id: videoId })
     .eq("id", viewer.id);
   if (error) return { error: "That song didn't save. Try again." };
   refresh();
-  return { notice: "Playing on your crib." };
+  return { notice: choice ? "Playing on your crib." : "Your crib is quiet now." };
+}
+
+/** Takes what the neighbor typed: a YouTube link goes on their crib, and words are searched for. */
+export async function findSong(
+  input: string,
+): Promise<NonNullable<FormState> & { songs?: FoundSong[] }> {
+  await requireViewer();
+  const text = String(input).trim().slice(0, 300);
+  if (!text) return { error: "Type a song or paste a link first." };
+  const link = parseLink(text);
+  if (!link) return searchSongs(text);
+  if (!link.videoId) {
+    return {
+      error: "That isn't a link to a YouTube video. Open the song on YouTube and copy its link.",
+    };
+  }
+  return (await setCribSong({ videoId: link.videoId })) ?? {};
 }
 
 export async function saveTopFriends(ids: string[]): Promise<FormState> {

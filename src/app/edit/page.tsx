@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { saveCrib } from "@/app/actions/crib";
 import { AvatarUpload } from "@/components/avatar-upload";
+import { CribVideo } from "@/components/crib-video";
 import { ActionForm, Field } from "@/components/form";
 import { AutoplaySetting } from "@/components/player";
+import { SongPicker } from "@/components/song-picker";
 import { getCrib, getOwnTracks, requireViewer } from "@/lib/data";
+import { canSearch } from "@/lib/youtube-api";
 
 export const metadata: Metadata = { title: "Edit my crib" };
 
@@ -29,6 +32,37 @@ export default async function EditPage() {
         <h2 className="box-title">Photo</h2>
         <div className="box-body">
           <AvatarUpload person={viewer} />
+        </div>
+      </section>
+
+      <section id="song" className="box scroll-mt-4">
+        <h2 className="box-title">Crib song</h2>
+        <div className="box-body space-y-4">
+          {viewer.song_youtube_id ? (
+            <div className="max-w-md">
+              <CribVideo
+                key={viewer.song_youtube_id}
+                videoId={viewer.song_youtube_id}
+                title="Your crib song on YouTube"
+              />
+            </div>
+          ) : (
+            <p>
+              {song ? (
+                <>
+                  <strong>{song.title}</strong> by {song.artist} plays when neighbors visit.
+                </>
+              ) : (
+                "Pick the song neighbors hear when they walk in."
+              )}
+            </p>
+          )}
+          <SongPicker
+            canSearch={canSearch}
+            tracks={choices}
+            trackId={viewer.song_track_id}
+            videoId={viewer.song_youtube_id}
+          />
         </div>
       </section>
 
@@ -59,28 +93,6 @@ export default async function EditPage() {
                 defaultValue={viewer.city}
                 hint="Everyone can see it. To rep a city or campus, visit its block."
               />
-            </div>
-            <div>
-              <label htmlFor="song" className="label">
-                Crib song
-              </label>
-              <select
-                id="song"
-                name="song_track_id"
-                className="field"
-                defaultValue={viewer.song_track_id ?? ""}
-              >
-                <option value="">No song</option>
-                {choices.map((track) => (
-                  <option key={track.id} value={track.id}>
-                    {track.title} by {track.artist}
-                  </option>
-                ))}
-              </select>
-              <p className="hint">
-                Post a track from Home to see it here, or choose “Put on my crib” on any neighbor’s
-                track.
-              </p>
             </div>
             <Field
               area
