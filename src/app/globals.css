@@ -1,26 +1,220 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #17153b;
+  --royal: #2438d6;
+  --pool: #c4e3f7;
+  --marigold: #ffc01e;
+  --hot: #d3134f;
+
+  /* Themeable values. A painted crib overrides these on its wrapper. */
+  --c-page: var(--pool);
+  --c-box: #ffffff;
+  --c-text: var(--ink);
+  --c-bar: var(--royal);
+  --c-bar-text: #ffffff;
+  --c-link: var(--royal);
+  --c-line: var(--royal);
+  --c-radius: 6px;
+  --c-font: var(--font-body);
+  --c-head-font: var(--font-body);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-royal: var(--royal);
+  --color-pool: var(--pool);
+  --color-marigold: var(--marigold);
+  --color-hot: var(--hot);
+  --font-sans: var(--font-body);
+  --font-bubble: var(--font-bubble-face);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--pool);
+    color: var(--ink);
+  }
+  button,
+  select,
+  [type="color"],
+  [type="radio"],
+  [type="checkbox"] {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  fieldset:disabled :disabled {
+    opacity: 1;
+  }
+  :focus-visible {
+    outline: 3px solid var(--marigold);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 66rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  /* The MySpace module: a bordered box under a solid title bar. */
+  .box {
+    background: var(--c-box);
+    color: var(--c-text);
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--c-radius);
+    font-family: var(--c-font);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .box-title {
+    background: var(--c-bar);
+    color: var(--c-bar-text);
+    font-family: var(--c-head-font);
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 0.4rem 0.75rem;
+  }
+  .box-body {
+    padding: 0.75rem;
+  }
+  .link {
+    color: var(--c-link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--marigold);
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .btn:hover:not(:disabled) {
+    background: #ffd15c;
+  }
+  .btn-quiet {
+    background: #ffffff;
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: #fff3cf;
+  }
+  .btn-small {
+    min-height: 2rem;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1.5px solid #6a6f9c;
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--ink);
+  }
+  .label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+  }
+  .hint {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #4b4f7a;
+  }
+  .tab {
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .tab:hover {
+    background: rgb(255 255 255 / 0.6);
+  }
+  .tab[aria-current="page"],
+  .tab[aria-pressed="true"] {
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  /* The seek bar is an aux cord: the part you've heard is cord, and the thumb is the plug. */
+  .cord {
+    --played: 0%;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: transparent;
+  }
+  .cord::-webkit-slider-runnable-track {
+    height: 5px;
+    border-radius: 3px;
+    background: linear-gradient(
+      to right,
+      var(--marigold) var(--played),
+      rgb(255 255 255 / 0.3) var(--played)
+    );
+  }
+  .cord::-moz-range-track {
+    height: 5px;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.3);
+  }
+  .cord::-moz-range-progress {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--marigold);
+  }
+  .cord::-webkit-slider-thumb {
+    appearance: none;
+    width: 44px;
+    height: 18px;
+    margin-top: -6.5px;
+    background: var(--plug) center / contain no-repeat;
+  }
+  .cord::-moz-range-thumb {
+    width: 44px;
+    height: 18px;
+    border: 0;
+    border-radius: 0;
+    background: var(--plug) center / contain no-repeat;
+  }
+  .cord {
+    --plug: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 18'%3E%3Crect width='22' height='18' rx='4' fill='%23ffc01e'/%3E%3Cpath d='M22 5h15l6 4-6 4H22z' fill='%23fff'/%3E%3Cpath d='M27 5v8M33 5v8' stroke='%2317153b' stroke-width='1.6'/%3E%3C/svg%3E");
+  }
 }
