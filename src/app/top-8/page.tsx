@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Loading } from "@/components/loading";
 import { TopEight } from "@/components/top-eight";
 import { getFriends, getTopFriends, requireViewer } from "@/lib/data";
 
 export const metadata: Metadata = { title: "My Top 8" };
 
-export default async function TopEightPage() {
+export default function TopEightPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <TopEightContent />
+    </Suspense>
+  );
+}
+
+async function TopEightContent() {
   const viewer = await requireViewer();
   const [friends, top] = await Promise.all([getFriends(viewer.id), getTopFriends(viewer.id)]);
   return (

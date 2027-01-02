@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { saveCliqueTheme } from "@/app/actions/cliques";
+import { Loading } from "@/components/loading";
 import { PaintShop } from "@/components/paint-shop";
 import { asPerson } from "@/components/places";
 import { requireViewer } from "@/lib/data";
@@ -9,7 +11,15 @@ import { parseTheme } from "@/lib/theme";
 
 export const metadata: Metadata = { title: "Paint my Clique" };
 
-export default async function PaintCliquePage({ params }: PageProps<"/clique/[slug]/paint">) {
+export default function PaintCliquePage(props: PageProps<"/clique/[slug]/paint">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <PaintCliqueContent {...props} />
+    </Suspense>
+  );
+}
+
+async function PaintCliqueContent({ params }: PageProps<"/clique/[slug]/paint">) {
   const [viewer, clique] = await Promise.all([
     requireViewer(),
     params.then(({ slug }) => getClique(slug)),

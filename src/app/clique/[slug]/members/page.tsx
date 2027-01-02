@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Loading } from "@/components/loading";
 import { PersonGrid } from "@/components/person-grid";
 import { getClique, getMembers } from "@/lib/places";
 
 export const metadata: Metadata = { title: "Clique members" };
 
-export default async function CliqueMembersPage({ params }: PageProps<"/clique/[slug]/members">) {
+export default function CliqueMembersPage(props: PageProps<"/clique/[slug]/members">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <CliqueMembersContent {...props} />
+    </Suspense>
+  );
+}
+
+async function CliqueMembersContent({ params }: PageProps<"/clique/[slug]/members">) {
   const clique = await getClique((await params).slug);
   if (!clique) notFound();
   const members = await getMembers(clique.id, "member");

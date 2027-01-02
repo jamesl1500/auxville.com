@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Loading } from "@/components/loading";
 import { PaintShop } from "@/components/paint-shop";
 import { requireViewer } from "@/lib/data";
 import { parseTheme } from "@/lib/theme";
 
 export const metadata: Metadata = { title: "Paint Shop" };
 
-export default async function PaintShopPage() {
+export default function PaintShopPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <PaintShopContent />
+    </Suspense>
+  );
+}
+
+async function PaintShopContent() {
   const viewer = await requireViewer();
   return (
     <div className="shell space-y-4">

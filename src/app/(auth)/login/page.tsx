@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { logIn } from "@/app/actions/auth";
 import { AuthCard } from "@/components/auth-card";
 import { ActionForm, Field, Message } from "@/components/form";
+import { Loading } from "@/components/loading";
 import { localPath } from "@/lib/paths";
 
 export const metadata: Metadata = { title: "Log in" };
 
-export default async function LogInPage({ searchParams }: PageProps<"/login">) {
+export default function LogInPage(props: PageProps<"/login">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <LogInContent {...props} />
+    </Suspense>
+  );
+}
+
+async function LogInContent({ searchParams }: PageProps<"/login">) {
   const { next, link } = await searchParams;
   return (
     <AuthCard title="Welcome home">

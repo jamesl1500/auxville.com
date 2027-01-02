@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Avatar } from "@/components/avatar";
 import { CribVideo } from "@/components/crib-video";
 import { FriendButton } from "@/components/friend-button";
+import { Loading } from "@/components/loading";
 import { PersonGrid } from "@/components/person-grid";
 import { CribSong, PlayButton } from "@/components/player";
 import { BlockLinks, CliqueLinks } from "@/components/places";
@@ -35,7 +37,15 @@ export async function generateMetadata({
   };
 }
 
-export default async function CribPage({ params, searchParams }: PageProps<"/crib/[username]">) {
+export default function CribPage(props: PageProps<"/crib/[username]">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <CribContent {...props} />
+    </Suspense>
+  );
+}
+
+async function CribContent({ params, searchParams }: PageProps<"/crib/[username]">) {
   const [{ username }, query] = await Promise.all([params, searchParams]);
   const crib = await getCrib(username);
   if (!crib) notFound();
